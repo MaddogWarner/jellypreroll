@@ -94,8 +94,9 @@ CI is in `.github/workflows/`:
 
 - **build.yml** — compiles on every push/PR to `main`.
 - **release.yml** — on a `v*` tag it builds, zips (`dll` + `meta.json`), creates a GitHub
-  release with the zip, computes its MD5, and updates `manifest.json` (prepending the new
-  version with the correct `sourceUrl` + `checksum`) and commits it back to `main`.
+  release with the zip, computes its MD5, and opens a pull request to update `manifest.json`
+  on `main` (prepending the new version with the correct `sourceUrl` + `checksum`; close
+  and reopen the PR if needed to trigger required checks before merging).
 
 To publish a version, bump the tag to match the version you want (4-part), then push it:
 

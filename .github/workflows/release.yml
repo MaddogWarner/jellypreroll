@@ -10,6 +10,7 @@ permissions:
   attestations: write
   contents: write
   id-token: write
+  pull-requests: write
 
 env:
   TARGET_ABI: "10.11.0.0"
@@ -64,16 +65,18 @@ jobs:
           files: ${{ steps.pkg.outputs.zip }}
           generate_release_notes: true
 
-      # Update the repo manifest on main as a separate, auditable step — the
-      # build above came from the tag, this only mutates main's manifest.json.
+      # Open a PR to update the repo manifest on main — main is branch-protected
+      # (PRs and required status checks), so direct pushes are rejected.
       - name: Checkout main for manifest update
         uses: actions/checkout@v7
         with:
           ref: main
           path: main-branch
 
-      - name: Update and commit manifest.json
+      - name: Update manifest.json and open PR
         working-directory: main-branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           VERSION="${{ steps.ver.outputs.version }}"
@@ -97,8 +100,29 @@ jobs:
               }] + (map(select(.version != $v))))' \
             manifest.json > manifest.tmp
           mv manifest.tmp manifest.json
+          git add manifest.json
+          if git diff --cached --quiet; then
+            echo "manifest unchanged; skipping PR"
+            exit 0
+          fi
+          BRANCH="manifest/${GITHUB_REF_NAME}"
+          git checkout -b "$BRANCH"
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add manifest.json
-          git commit -m "Update manifest for ${GITHUB_REF_NAME}" || echo "manifest unchanged"
-          git push origin HEAD:main
+          git commit -m "Update manifest for ${GITHUB_REF_NAME}"
+          git push --force origin "HEAD:${BRANCH}"
+          EXISTING_PR=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --state open --json url --jq '.[0].url // empty')
+          if [ -n "$EXISTING_PR" ]; then
+            echo "Updated existing PR: $EXISTING_PR"
+          else
+            gh pr create \
+              --repo "$GITHUB_REPOSITORY" \
+              --base main \
+              --head "$BRANCH" \
+              --title "Update manifest for ${GITHUB_REF_NAME}" \
+              --body-file - <<EOF
+          Automated manifest update for release \`${GITHUB_REF_NAME}\`.
+
+          Note: Because this PR was opened with \`GITHUB_TOKEN\`, GitHub Actions does not automatically trigger \`pull_request\` workflows. Close and reopen this PR (or push an empty commit) to trigger required checks (\`build\`, \`security\`, \`Analyze (C#)\`) before merging.
+          EOF
+          fi
