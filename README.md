@@ -1,6 +1,6 @@
 # Jellyfin PreRoll & Trailers
 
-A minimal, **deterministic** cinema-mode intro provider for Jellyfin 10.11.
+A minimal, **deterministic** cinema-mode intro provider for Jellyfin 12.x.
 
 Before the selected movie it plays, in order:
 
@@ -26,7 +26,7 @@ video" behaviour.
 
 ## Requirements
 
-- Jellyfin server **10.11.x** (built and package-verified against 10.11.11).
+- Jellyfin server **12.x**. On Jellyfin 10.11.x, use plugin version 1.0.0.0.
 - Each viewing user must enable **Cinema Mode** in Playback settings.
 
 ## Library setup (required)
@@ -55,8 +55,8 @@ Future versions appear in the catalog automatically once you tag a new release.
 
 ### Option B — manual copy
 
-1. Build (see below) or take `dist/PreRoll_1.0.0.0/`.
-2. Copy the `PreRoll_1.0.0.0` folder (containing `Jellyfin.Plugin.PreRoll.dll` + `meta.json`)
+1. Build (see below) or take `dist/PreRoll_2.0.0.0/`.
+2. Copy the `PreRoll_2.0.0.0` folder (containing `Jellyfin.Plugin.PreRoll.dll` + `meta.json`)
    into your server's plugin directory:
    - Linux/Docker: `/config/plugins/`
    - Windows: `%ProgramData%\Jellyfin\Server\plugins\`
@@ -81,11 +81,11 @@ Future versions appear in the catalog automatically once you tag a new release.
 
 ## Build
 
-Requires the .NET 9 SDK.
+Requires the .NET 10 SDK.
 
 ```bash
 dotnet build -c Release Jellyfin.Plugin.PreRoll/Jellyfin.Plugin.PreRoll.csproj
-# output: Jellyfin.Plugin.PreRoll/bin/Release/net9.0/Jellyfin.Plugin.PreRoll.dll
+# output: Jellyfin.Plugin.PreRoll/bin/Release/net10.0/Jellyfin.Plugin.PreRoll.dll
 ```
 
 ## Releasing

@@ -18,7 +18,7 @@ export PATH="$HOME/.dotnet:$PATH"
 dotnet build -c Release "$ROOT/Jellyfin.Plugin.PreRoll/Jellyfin.Plugin.PreRoll.csproj"
 
 mkdir -p "$OUT"
-cp "$ROOT/Jellyfin.Plugin.PreRoll/bin/Release/net9.0/Jellyfin.Plugin.PreRoll.dll" "$OUT/"
+cp "$ROOT/Jellyfin.Plugin.PreRoll/bin/Release/net10.0/Jellyfin.Plugin.PreRoll.dll" "$OUT/"
 cp "$ROOT/meta.json" "$OUT/"
 
 echo "Assembled: $OUT"

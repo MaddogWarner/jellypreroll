@@ -13,7 +13,7 @@ permissions:
   pull-requests: write
 
 env:
-  TARGET_ABI: "10.11.0.0"
+  TARGET_ABI: "12.0.0.0"
 
 jobs:
   release:
@@ -25,7 +25,7 @@ jobs:
 
       - uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: 9.0.x
+          dotnet-version: 10.0.x
 
       - name: Derive version from tag
         id: ver
@@ -45,7 +45,7 @@ jobs:
           VERSION="${{ steps.ver.outputs.version }}"
           STAGE="stage"
           mkdir -p "$STAGE"
-          cp Jellyfin.Plugin.PreRoll/bin/Release/net9.0/Jellyfin.Plugin.PreRoll.dll "$STAGE/"
+          cp Jellyfin.Plugin.PreRoll/bin/Release/net10.0/Jellyfin.Plugin.PreRoll.dll "$STAGE/"
           # Keep meta.json version in sync with the tag.
           jq --arg v "$VERSION" '.version=$v' meta.json > "$STAGE/meta.json"
           ZIP="preroll_${VERSION}.zip"
